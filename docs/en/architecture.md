@@ -1,17 +1,27 @@
 # Protobuf Ecosystem Architecture (v2)
 
-This repository (`Aegis-AI-Proto`) is the single source of truth for all inter-microservice communication within the **Aegis AI Platform**. It uses `buf` to orchestrate protocol buffer compilation and manages the centralized generation of gRPC stubs.
+`Aegis-AI-Proto` holds the protobuf contracts shared by the Gateway and the Brain, and uses `buf` to generate gRPC stubs. It is the source of truth for the **protobuf contracts**; other contracts (Temporal activities, HTTP and storage payloads, JSON) exist elsewhere.
 
 ## Version 2 (MVP)
-In the MVP architecture, the Aegis framework relies exclusively on **gRPC over HTTP/2** for communication between the API Gateway and the Brain orchestrator.
 
-### Service Definitions
-- **`aegis.v2.ScanService`**: Controls the lifecycle of security scans (`StartScan`, `GetScanStatus`, `ListScans`, `GetScanReport`).
-- **`aegis.v2.VulnerabilityService`**: Retrieves the findings and cryptographic evidence (`GetVulnerabilities`, `GetEvidences`).
-- **`aegis.v2.PingService`**: Validates end-to-end connectivity across the cluster.
+Nine `.proto` files define **eight services**; `topology.proto` defines messages only.
 
-### CI/CD Code Sync
-Because protocol buffers tightly couple the orchestrators, this repository features an auto-sync pipeline.
-Whenever pushing to `main`, `.github/workflows/proto-sync.yml` automatically compiles the `v2` `.proto` definitions into Go and Python stubs. It inherently strips out troublesome runtime version validation statements from generated files to ensure extreme ecosystem compatibility, and actively propagates (pushes) the code to:
-- `Aegis-AI-Api-Gateway` (Golang implementations)
-- `Aegis-AI-Brain` (Python implementations)
+| Service | Role |
+| --- | --- |
+| `ScanService` | Start and read scans, `WatchScanStatus`, `UpdateScanStatus`, reports, debug bundle and Crew report fields |
+| `VulnerabilityService` | Findings with `source`, `proof_level` and, in current main, `remediation = 11`; evidences |
+| `AgentService` | Registration, operational-secret verification, upload links, listing and status summary |
+| `AuthService`, `InternalAuthService` | Login, invitation password setup, account and profile operations |
+| `CompanyService` | Onboarding, deployment-token rotation and revocation, company update streams, audit reads |
+| `BillingService` | Balance, ledger, adjustments, preflight and usage |
+| `PingService` | Proves its own RPC path answers, not cluster health |
+
+The topology messages describe hosts, containers, processes and ports. Message fields such as payloads, loot and timestamps do not establish cryptographically signed evidence.
+
+## CI/CD code sync
+
+`.github/workflows/proto-sync.yml` runs on pushes to `main` and `dev` (and on `workflow_call`). It generates Go and Python stubs, strips the `ValidateProtobufRuntimeVersion` call from the Python `_pb2.py` files (this does not guarantee universal compatibility) and pushes the generated code to the Gateway and Brain repositories.
+
+- A generated-code push is not a deployment, and success depends on workflow execution and credential permissions.
+- The workflow copies Go stubs into `internal/grpc/`, while the Gateway imports `internal/agrpc/aegis/v2`. Do not assume the sync updates the active client package.
+- Current main sets `persist-credentials: false` on checkout so the token does not interfere with the cross-repository push.
