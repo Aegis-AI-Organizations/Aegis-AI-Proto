@@ -7,7 +7,7 @@
 | **Rédaction** | Antoine |
 | **Date** | 2026-10-30 |
 | **Périmètre** | Toute vulnérabilité et toute preuve produites par un scan, quelle que soit leur source (Worker-Pentest ou Agent-Crew) |
-| **Schémas liés** | [`aegis/v2/vulnerability.proto`](../../aegis/v2/vulnerability.proto) (`Vulnerability`, `Evidence`) |
+| **Schémas liés** | [`aegis/v2/vulnerability.proto`](../../aegis/v2/vulnerability.proto) (`Vulnerability`, `Evidence`) · [`schemas/finding.schema.json`](../../schemas/finding.schema.json) (forme exécutable du `Finding`, validée en sortie Worker et à l'ingestion Brain) |
 
 Ce document est la **référence unique** de ce qu'est une preuve dans Aegis AI.
 Le `.proto` décrit ce que le Dashboard *lit* ; ce contrat décrit en plus ce que les
