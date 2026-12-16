@@ -8,6 +8,19 @@ option go_package = "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/inte
 
 // CompanyService handles registration and administrative management of companies.
 service CompanyService {
+  // ListWorkspaces lists only the authenticated user's memberships.
+  rpc ListWorkspaces(ListWorkspacesRequest) returns (ListWorkspacesResponse);
+  rpc CreateWorkspace(CreateWorkspaceRequest) returns (CreateWorkspaceResponse);
+  // Only the owner may convert; FAILED_PRECONDITION if members remain.
+  rpc SetWorkspaceVisibility(SetWorkspaceVisibilityRequest) returns (SetWorkspaceVisibilityResponse);
+  // Invitations are only valid for shared workspaces.
+  rpc InviteWorkspaceMember(InviteWorkspaceMemberRequest) returns (InviteWorkspaceMemberResponse);
+  // INVALID_ARGUMENT: expired token; PERMISSION_DENIED: wrong email.
+  rpc AcceptWorkspaceInvitation(AcceptWorkspaceInvitationRequest) returns (AcceptWorkspaceInvitationResponse);
+  rpc ListWorkspaceMembers(ListWorkspaceMembersRequest) returns (ListWorkspaceMembersResponse);
+  rpc UpdateWorkspaceMember(UpdateWorkspaceMemberRequest) returns (UpdateWorkspaceMemberResponse);
+  rpc RemoveWorkspaceMember(RemoveWorkspaceMemberRequest) returns (RemoveWorkspaceMemberResponse);
+
   // CreateCompany registers a new company in the system.
   rpc CreateCompany(CreateCompanyRequest) returns (CreateCompanyResponse);
 
@@ -28,6 +41,72 @@ service CompanyService {
 
   // ListAuditLogs retrieves system audit trails (Admin only).
   rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse);
+}
+
+message WorkspaceSummary {
+  string id = 1;
+  string name = 2;
+  string visibility = 3;
+  string role = 4;
+  bool active = 5;
+}
+
+message ListWorkspacesRequest {}
+message ListWorkspacesResponse {
+  repeated WorkspaceSummary workspaces = 1;
+}
+
+message CreateWorkspaceRequest {
+  string name = 1;
+  string visibility = 2;
+}
+message CreateWorkspaceResponse {
+  WorkspaceSummary workspace = 1;
+}
+
+message SetWorkspaceVisibilityRequest {
+  string visibility = 1;
+}
+message SetWorkspaceVisibilityResponse {
+  WorkspaceSummary workspace = 1;
+}
+
+message InviteWorkspaceMemberRequest {
+  string email = 1;
+  string role = 2;
+}
+message InviteWorkspaceMemberResponse {
+  string invitation_token = 1;
+}
+
+message AcceptWorkspaceInvitationRequest {
+  string invitation_token = 1;
+}
+message AcceptWorkspaceInvitationResponse {
+  WorkspaceSummary workspace = 1;
+}
+
+message WorkspaceMember {
+  string user_id = 1;
+  string email = 2;
+  string role = 3;
+}
+message ListWorkspaceMembersRequest {}
+message ListWorkspaceMembersResponse {
+  repeated WorkspaceMember members = 1;
+}
+message UpdateWorkspaceMemberRequest {
+  string user_id = 1;
+  string role = 2;
+}
+message UpdateWorkspaceMemberResponse {
+  WorkspaceMember member = 1;
+}
+message RemoveWorkspaceMemberRequest {
+  string user_id = 1;
+}
+message RemoveWorkspaceMemberResponse {
+  bool success = 1;
 }
 
 enum OrganizationSize {
