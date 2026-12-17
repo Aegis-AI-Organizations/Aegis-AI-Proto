@@ -7,7 +7,7 @@ import "google/protobuf/timestamp.proto";
 option go_package = "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2";
 
 // CompanyService handles registration and administrative management of companies.
-service CompanyService {
+service WorkspaceService {
   // ListWorkspaces lists only the authenticated user's memberships.
   rpc ListWorkspaces(ListWorkspacesRequest) returns (ListWorkspacesResponse);
   rpc CreateWorkspace(CreateWorkspaceRequest) returns (CreateWorkspaceResponse);
@@ -137,7 +137,7 @@ enum OrganizationType {
 message ListAuditLogsRequest {
   int32 limit = 1;
   int32 offset = 2;
-  string company_id = 3; // Optional filter
+  string workspace_id = 3; // Optional filter
 }
 
 message ListAuditLogsResponse {
@@ -148,7 +148,7 @@ message ListAuditLogsResponse {
 message AuditLogEntry {
   string id = 1;
   string user_id = 2;
-  string company_id = 3;
+  string workspace_id = 3;
   string action = 4;
   string target_type = 5;
   string target_id = 6;
@@ -187,13 +187,13 @@ message OnboardCompanyRequest {
 }
 
 message OnboardCompanyResponse {
-  string company_id = 1;
+  string workspace_id = 1;
   string owner_id = 2;
   string deployment_token = 3;
 }
 
 message RotateAgentTokenRequest {
-  string company_id = 1;
+  string workspace_id = 1;
 }
 
 message RotateAgentTokenResponse {
@@ -201,7 +201,7 @@ message RotateAgentTokenResponse {
 }
 
 message RevokeAgentTokenRequest {
-  string company_id = 1;
+  string workspace_id = 1;
 }
 
 message RevokeAgentTokenResponse {
