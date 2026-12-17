@@ -25,7 +25,7 @@ service BillingService {
 }
 
 message GetUsageStatsRequest {
-  string company_id = 1;
+  string workspace_id = 1;
   int32 days = 2; // Default 30 if not set
 }
 
@@ -40,16 +40,16 @@ message GetUsageStatsResponse {
 }
 
 message GetBalanceRequest {
-  string company_id = 1;
+  string workspace_id = 1;
 }
 
 message GetBalanceResponse {
-  string company_id = 1;
+  string workspace_id = 1;
   int64 balance = 2;
 }
 
 message GetLedgerRequest {
-  string company_id = 1;
+  string workspace_id = 1;
   int32 limit = 2;
   int32 offset = 3;
 }
@@ -61,7 +61,7 @@ message GetLedgerResponse {
 
 message LedgerEntry {
   string id = 1;
-  string company_id = 2;
+  string workspace_id = 2;
   int64 amount = 3;
   string reason = 4;
   string scan_id = 5; // Optional
@@ -69,18 +69,18 @@ message LedgerEntry {
 }
 
 message AdjustTokensRequest {
-  string company_id = 1;
+  string workspace_id = 1;
   int64 amount = 2;
   string reason = 3;
 }
 
 message AdjustTokensResponse {
-  string company_id = 1;
+  string workspace_id = 1;
   int64 balance = 2;
 }
 
 message PreFlightCheckRequest {
-  string company_id = 1;
+  string workspace_id = 1;
   TargetConfig target_config = 2;
 }
 
