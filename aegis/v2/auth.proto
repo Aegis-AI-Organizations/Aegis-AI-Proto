@@ -104,7 +104,7 @@ message GetMeResponse {
   string name = 2;
   string email = 3;
   string role = 4;
-  string company_id = 5;
+  string workspace_id = 5;
   string company_name = 6;
   string avatar_url = 7;
   string workspace_visibility = 8;
