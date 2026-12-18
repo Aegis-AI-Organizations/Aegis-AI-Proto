@@ -8,6 +8,7 @@ option go_package = "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/inte
 service InternalAuthService {
   // VerifyToken validates a raw JWT token and returns the associated tenant information.
   rpc VerifyToken(VerifyTokenRequest) returns (VerifyTokenResponse);
+  rpc RedeemRegistryCredential(RedeemRegistryCredentialRequest) returns (RedeemRegistryCredentialResponse);
 }
 
 message VerifyTokenRequest {
@@ -17,4 +18,15 @@ message VerifyTokenRequest {
 message VerifyTokenResponse {
   bool valid = 1;
   string tenant_id = 2;
+}
+
+message RedeemRegistryCredentialRequest {
+  string ref = 1;
+}
+
+message RedeemRegistryCredentialResponse {
+  bool found = 1;
+  string host = 2;
+  string username = 3;
+  string password = 4;
 }
