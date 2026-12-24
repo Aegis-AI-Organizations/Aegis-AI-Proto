@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package aegis.v2;
 
+import "google/protobuf/timestamp.proto";
+
 option go_package = "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2";
 
 // AuthService handles user authentication, session management, and JWT generation.
@@ -39,6 +41,11 @@ service AuthService {
 
   // RemoveAvatar deletes the authenticated user's profile picture.
   rpc RemoveAvatar(RemoveAvatarRequest) returns (RemoveAvatarResponse);
+
+  // ForgotPassword always returns success; it never reveals whether the email exists.
+  rpc ForgotPassword(ForgotPasswordRequest) returns (ForgotPasswordResponse);
+  // ResetPassword consumes a one-time reset token and sets a new password.
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
 }
 
 message RegisterRequest {
@@ -95,6 +102,7 @@ message SetupPasswordResponse {
   string access_token = 1;
   string refresh_token = 2;
   string agent_token = 3;
+  google.protobuf.Timestamp expires_at = 4;
 }
 
 message GetMeRequest {}
@@ -139,5 +147,20 @@ message UpdatePasswordResponse {
 message RemoveAvatarRequest {}
 
 message RemoveAvatarResponse {
+  bool success = 1;
+}
+
+message ForgotPasswordRequest {
+  string email = 1;
+}
+
+message ForgotPasswordResponse {}
+
+message ResetPasswordRequest {
+  string token = 1;
+  string new_password = 2;
+}
+
+message ResetPasswordResponse {
   bool success = 1;
 }
