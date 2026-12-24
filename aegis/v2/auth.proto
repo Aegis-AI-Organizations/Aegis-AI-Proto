@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package aegis.v2;
 
+import "google/protobuf/timestamp.proto";
+
 option go_package = "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2";
 
 // AuthService handles user authentication, session management, and JWT generation.
@@ -104,6 +106,7 @@ message SetupPasswordResponse {
   string access_token = 1;
   string refresh_token = 2;
   string agent_token = 3;
+  google.protobuf.Timestamp expires_at = 4;
 }
 
 message GetMeRequest {}

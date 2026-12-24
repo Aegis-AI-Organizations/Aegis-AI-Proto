@@ -198,6 +198,7 @@ message RotateAgentTokenRequest {
 
 message RotateAgentTokenResponse {
   string agent_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
 }
 
 message RevokeAgentTokenRequest {
