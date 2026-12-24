@@ -41,6 +41,12 @@ service AuthService {
 
   // RemoveAvatar deletes the authenticated user's profile picture.
   rpc RemoveAvatar(RemoveAvatarRequest) returns (RemoveAvatarResponse);
+
+  // ForgotPassword sends a password reset email if the address is known. Always succeeds from the caller's view.
+  rpc ForgotPassword(ForgotPasswordRequest) returns (ForgotPasswordResponse);
+
+  // ResetPassword consumes a reset token and sets a new password.
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
 }
 
 message RegisterRequest {
@@ -142,5 +148,20 @@ message UpdatePasswordResponse {
 message RemoveAvatarRequest {}
 
 message RemoveAvatarResponse {
+  bool success = 1;
+}
+
+message ForgotPasswordRequest {
+  string email = 1;
+}
+
+message ForgotPasswordResponse {}
+
+message ResetPasswordRequest {
+  string token = 1;
+  string new_password = 2;
+}
+
+message ResetPasswordResponse {
   bool success = 1;
 }
