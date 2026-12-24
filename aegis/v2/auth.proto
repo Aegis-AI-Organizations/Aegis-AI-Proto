@@ -39,6 +39,14 @@ service AuthService {
 
   // RemoveAvatar deletes the authenticated user's profile picture.
   rpc RemoveAvatar(RemoveAvatarRequest) returns (RemoveAvatarResponse);
+
+  // ForgotPassword always returns success; it never reveals whether the email exists.
+  rpc ForgotPassword(ForgotPasswordRequest) returns (ForgotPasswordResponse);
+  // ResetPassword consumes a one-time reset token and sets a new password.
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
+  rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
+  rpc RevokeOtherSessions(RevokeOtherSessionsRequest) returns (RevokeOtherSessionsResponse);
 }
 
 message RegisterRequest {
@@ -76,6 +84,7 @@ message RefreshRequest {
 
 message RefreshResponse {
   string access_token = 1;
+  string refresh_token = 2;
 }
 
 message LogoutRequest {
@@ -140,4 +149,52 @@ message RemoveAvatarRequest {}
 
 message RemoveAvatarResponse {
   bool success = 1;
+}
+
+message ForgotPasswordRequest {
+  string email = 1;
+}
+
+message ForgotPasswordResponse {}
+
+message ResetPasswordRequest {
+  string token = 1;
+  string new_password = 2;
+}
+
+message ResetPasswordResponse {
+  bool success = 1;
+}
+
+message ListSessionsRequest {}
+
+message SessionInfo {
+  string id = 1;
+  string device_name = 2;
+  string browser = 3;
+  string os = 4;
+  string ip_address = 5;
+  string country = 6;
+  string city = 7;
+  string created_at = 8;
+  string last_active_at = 9;
+  bool is_current = 10;
+}
+
+message ListSessionsResponse {
+  repeated SessionInfo sessions = 1;
+}
+
+message RevokeSessionRequest {
+  string session_id = 1;
+}
+
+message RevokeSessionResponse {
+  bool success = 1;
+}
+
+message RevokeOtherSessionsRequest {}
+
+message RevokeOtherSessionsResponse {
+  int32 revoked_count = 1;
 }
