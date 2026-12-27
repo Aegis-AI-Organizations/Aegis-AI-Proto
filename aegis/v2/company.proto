@@ -17,6 +17,9 @@ service WorkspaceService {
   rpc InviteWorkspaceMember(InviteWorkspaceMemberRequest) returns (InviteWorkspaceMemberResponse);
   // INVALID_ARGUMENT: expired token; PERMISSION_DENIED: wrong email.
   rpc AcceptWorkspaceInvitation(AcceptWorkspaceInvitationRequest) returns (AcceptWorkspaceInvitationResponse);
+  rpc GetWorkspaceInvitation(GetWorkspaceInvitationRequest) returns (GetWorkspaceInvitationResponse);
+  rpc AcceptWorkspaceInvitationById(AcceptWorkspaceInvitationByIdRequest) returns (AcceptWorkspaceInvitationResponse);
+  rpc DeclineWorkspaceInvitation(DeclineWorkspaceInvitationRequest) returns (DeclineWorkspaceInvitationResponse);
   rpc ListWorkspaceMembers(ListWorkspaceMembersRequest) returns (ListWorkspaceMembersResponse);
   rpc UpdateWorkspaceMember(UpdateWorkspaceMemberRequest) returns (UpdateWorkspaceMemberResponse);
   rpc RemoveWorkspaceMember(RemoveWorkspaceMemberRequest) returns (RemoveWorkspaceMemberResponse);
@@ -85,6 +88,26 @@ message AcceptWorkspaceInvitationRequest {
 message AcceptWorkspaceInvitationResponse {
   WorkspaceSummary workspace = 1;
 }
+
+message GetWorkspaceInvitationRequest {
+  string invitation_id = 1;
+}
+message GetWorkspaceInvitationResponse {
+  string id = 1;
+  string workspace_id = 2;
+  string workspace_name = 3;
+  string role = 4;
+  string invited_by_email = 5;
+  string state = 6;
+  google.protobuf.Timestamp expires_at = 7;
+}
+message AcceptWorkspaceInvitationByIdRequest {
+  string invitation_id = 1;
+}
+message DeclineWorkspaceInvitationRequest {
+  string invitation_id = 1;
+}
+message DeclineWorkspaceInvitationResponse {}
 
 message WorkspaceMember {
   string user_id = 1;

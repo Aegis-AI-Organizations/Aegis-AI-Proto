@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package aegis.v2;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2";
+
+// NotificationService serves the authenticated user's in-app notifications.
+service NotificationService {
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
+  rpc MarkNotificationsRead(MarkNotificationsReadRequest) returns (MarkNotificationsReadResponse);
+}
+
+message ListNotificationsRequest {
+  // Default 30, max 100.
+  int32 limit = 1;
+  // RFC3339 created_at cursor; empty means newest.
+  string before = 2;
+}
+
+message Notification {
+  string id = 1;
+  string type = 2;
+  string workspace_id = 3;
+  string payload_json = 4;
+  google.protobuf.Timestamp created_at = 5;
+  bool read = 6;
+  // Empty except for invitation_received: pending|accepted|declined|expired.
+  string action_state = 7;
+}
+
+message ListNotificationsResponse {
+  repeated Notification notifications = 1;
+  int32 unread_count = 2;
+}
+
+message MarkNotificationsReadRequest {
+  repeated string ids = 1;
+  bool all = 2;
+}
+
+message MarkNotificationsReadResponse {
+  int32 unread_count = 1;
+}
