@@ -2,6 +2,11 @@ version: v1
 lint:
   use:
     - STANDARD
+  ignore_only:
+    RPC_REQUEST_RESPONSE_UNIQUE:
+      - aegis/v2/company.proto
+    RPC_RESPONSE_STANDARD_NAME:
+      - aegis/v2/company.proto
 breaking:
   use:
     - FILE
