@@ -49,6 +49,15 @@ service AuthService {
   rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
   rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
   rpc RevokeOtherSessions(RevokeOtherSessionsRequest) returns (RevokeOtherSessionsResponse);
+
+  // StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
+  rpc StartTotpEnrollment(StartTotpEnrollmentRequest) returns (StartTotpEnrollmentResponse);
+  // ConfirmTotpEnrollment verifies a TOTP code and enables TOTP for the authenticated user.
+  rpc ConfirmTotpEnrollment(ConfirmTotpEnrollmentRequest) returns (ConfirmTotpEnrollmentResponse);
+  // DisableTotp disables TOTP for the authenticated user after verifying password and code.
+  rpc DisableTotp(DisableTotpRequest) returns (DisableTotpResponse);
+  // VerifyTotpLogin exchanges an mfa_token and TOTP code for a full login session.
+  rpc VerifyTotpLogin(VerifyTotpLoginRequest) returns (VerifyTotpLoginResponse);
 }
 
 message RegisterRequest {
@@ -78,6 +87,8 @@ message LoginRequest {
 message LoginResponse {
   string access_token = 1;
   string refresh_token = 2;
+  bool requires_totp = 3;
+  string mfa_token = 4;
 }
 
 message RefreshRequest {
@@ -120,6 +131,7 @@ message GetMeResponse {
   string company_name = 6;
   string avatar_url = 7;
   string workspace_visibility = 8;
+  bool totp_enabled = 9;
 }
 
 message UpdateProfileRequest {
@@ -200,4 +212,38 @@ message RevokeOtherSessionsRequest {}
 
 message RevokeOtherSessionsResponse {
   int32 revoked_count = 1;
+}
+
+message StartTotpEnrollmentRequest {}
+
+message StartTotpEnrollmentResponse {
+  string secret = 1;
+  string otpauth_uri = 2;
+}
+
+message ConfirmTotpEnrollmentRequest {
+  string code = 1;
+}
+
+message ConfirmTotpEnrollmentResponse {
+  bool success = 1;
+}
+
+message DisableTotpRequest {
+  string password = 1;
+  string code = 2;
+}
+
+message DisableTotpResponse {
+  bool success = 1;
+}
+
+message VerifyTotpLoginRequest {
+  string mfa_token = 1;
+  string code = 2;
+}
+
+message VerifyTotpLoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
 }
