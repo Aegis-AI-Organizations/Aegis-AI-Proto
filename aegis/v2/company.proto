@@ -113,6 +113,8 @@ message WorkspaceMember {
   string user_id = 1;
   string email = 2;
   string role = 3;
+  // True when the caller (owner) may reset this member's security factors.
+  bool security_resettable = 4;
 }
 message ListWorkspaceMembersRequest {}
 message ListWorkspaceMembersResponse {
