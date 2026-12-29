@@ -58,6 +58,8 @@ service AuthService {
   rpc DisableTotp(DisableTotpRequest) returns (DisableTotpResponse);
   // VerifyTotpLogin exchanges an mfa_token and TOTP code for a full login session.
   rpc VerifyTotpLogin(VerifyTotpLoginRequest) returns (VerifyTotpLoginResponse);
+  // RegenerateRecoveryCodes replaces all recovery codes after verifying password and TOTP code.
+  rpc RegenerateRecoveryCodes(RegenerateRecoveryCodesRequest) returns (RegenerateRecoveryCodesResponse);
 }
 
 message RegisterRequest {
@@ -132,6 +134,8 @@ message GetMeResponse {
   string avatar_url = 7;
   string workspace_visibility = 8;
   bool totp_enabled = 9;
+  int32 recovery_codes_remaining = 10;
+  bool recovery_codes_generated = 11;
 }
 
 message UpdateProfileRequest {
@@ -227,6 +231,17 @@ message ConfirmTotpEnrollmentRequest {
 
 message ConfirmTotpEnrollmentResponse {
   bool success = 1;
+  // recovery_codes are returned once, on successful enrollment.
+  repeated string recovery_codes = 2;
+}
+
+message RegenerateRecoveryCodesRequest {
+  string password = 1;
+  string code = 2;
+}
+
+message RegenerateRecoveryCodesResponse {
+  repeated string recovery_codes = 1;
 }
 
 message DisableTotpRequest {
