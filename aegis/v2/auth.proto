@@ -60,6 +60,18 @@ service AuthService {
   rpc VerifyTotpLogin(VerifyTotpLoginRequest) returns (VerifyTotpLoginResponse);
   // RegenerateRecoveryCodes replaces all recovery codes after verifying password and TOTP code.
   rpc RegenerateRecoveryCodes(RegenerateRecoveryCodesRequest) returns (RegenerateRecoveryCodesResponse);
+  // StartPasskeyRegistration returns WebAuthn creation options after verifying the password.
+  rpc StartPasskeyRegistration(StartPasskeyRegistrationRequest) returns (StartPasskeyRegistrationResponse);
+  // FinishPasskeyRegistration verifies the attestation and stores the passkey.
+  rpc FinishPasskeyRegistration(FinishPasskeyRegistrationRequest) returns (FinishPasskeyRegistrationResponse);
+  // ListPasskeys lists the authenticated user's passkeys.
+  rpc ListPasskeys(ListPasskeysRequest) returns (ListPasskeysResponse);
+  // DeletePasskey removes one of the user's passkeys after verifying the password.
+  rpc DeletePasskey(DeletePasskeyRequest) returns (DeletePasskeyResponse);
+  // StartPasskeyLogin returns WebAuthn request options, for passwordless login or as a second factor.
+  rpc StartPasskeyLogin(StartPasskeyLoginRequest) returns (StartPasskeyLoginResponse);
+  // FinishPasskeyLogin verifies the assertion and opens a session.
+  rpc FinishPasskeyLogin(FinishPasskeyLoginRequest) returns (FinishPasskeyLoginResponse);
 }
 
 message RegisterRequest {
@@ -91,6 +103,8 @@ message LoginResponse {
   string refresh_token = 2;
   bool requires_totp = 3;
   string mfa_token = 4;
+  // mfa_methods lists the second factors available: "totp" and/or "passkey".
+  repeated string mfa_methods = 5;
 }
 
 message RefreshRequest {
@@ -136,6 +150,7 @@ message GetMeResponse {
   bool totp_enabled = 9;
   int32 recovery_codes_remaining = 10;
   bool recovery_codes_generated = 11;
+  int32 passkey_count = 12;
 }
 
 message UpdateProfileRequest {
@@ -242,6 +257,69 @@ message RegenerateRecoveryCodesRequest {
 
 message RegenerateRecoveryCodesResponse {
   repeated string recovery_codes = 1;
+}
+
+message PasskeyInfo {
+  string id = 1;
+  string name = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp last_used_at = 4;
+}
+
+message StartPasskeyRegistrationRequest {
+  string password = 1;
+}
+
+message StartPasskeyRegistrationResponse {
+  // options_json is the WebAuthn PublicKeyCredentialCreationOptions as JSON.
+  string options_json = 1;
+}
+
+message FinishPasskeyRegistrationRequest {
+  string credential_json = 1;
+  string name = 2;
+}
+
+message FinishPasskeyRegistrationResponse {
+  PasskeyInfo passkey = 1;
+  // recovery_codes is set once, when the first second factor is added.
+  repeated string recovery_codes = 2;
+}
+
+message ListPasskeysRequest {}
+
+message ListPasskeysResponse {
+  repeated PasskeyInfo passkeys = 1;
+}
+
+message DeletePasskeyRequest {
+  string id = 1;
+  string password = 2;
+}
+
+message DeletePasskeyResponse {
+  bool success = 1;
+}
+
+message StartPasskeyLoginRequest {
+  // mfa_token is set when the passkey is used as a second factor.
+  string mfa_token = 1;
+}
+
+message StartPasskeyLoginResponse {
+  string challenge_id = 1;
+  // options_json is the WebAuthn PublicKeyCredentialRequestOptions as JSON.
+  string options_json = 2;
+}
+
+message FinishPasskeyLoginRequest {
+  string challenge_id = 1;
+  string credential_json = 2;
+}
+
+message FinishPasskeyLoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
 }
 
 message DisableTotpRequest {
