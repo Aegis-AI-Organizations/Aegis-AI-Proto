@@ -51,6 +51,14 @@ service AuthService {
   rpc RevokeOtherSessions(RevokeOtherSessionsRequest) returns (RevokeOtherSessionsResponse);
   // ResetMemberSecurity lets a workspace owner wipe a managed member's TOTP, passkeys and recovery codes.
   rpc ResetMemberSecurity(ResetMemberSecurityRequest) returns (ResetMemberSecurityResponse);
+  // RequestSecurityRecovery always succeeds; it never reveals whether the email has an account.
+  rpc RequestSecurityRecovery(RequestSecurityRecoveryRequest) returns (RequestSecurityRecoveryResponse);
+  rpc GetSecurityRecovery(GetSecurityRecoveryRequest) returns (GetSecurityRecoveryResponse);
+  rpc CancelSecurityRecovery(CancelSecurityRecoveryRequest) returns (CancelSecurityRecoveryResponse);
+  // CompleteSecurityRecovery wipes the second factors once the delay has passed; needs the password.
+  rpc CompleteSecurityRecovery(CompleteSecurityRecoveryRequest) returns (CompleteSecurityRecoveryResponse);
+  // CancelMySecurityRecovery cancels the caller's own pending requests (authenticated).
+  rpc CancelMySecurityRecovery(CancelMySecurityRecoveryRequest) returns (CancelMySecurityRecoveryResponse);
 
   // StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
   rpc StartTotpEnrollment(StartTotpEnrollmentRequest) returns (StartTotpEnrollmentResponse);
@@ -153,6 +161,8 @@ message GetMeResponse {
   int32 recovery_codes_remaining = 10;
   bool recovery_codes_generated = 11;
   int32 passkey_count = 12;
+  // executable_at of a pending self-recovery request; unset when none.
+  google.protobuf.Timestamp pending_security_recovery_at = 13;
 }
 
 message UpdateProfileRequest {
@@ -242,6 +252,46 @@ message ResetMemberSecurityRequest {
 
 message ResetMemberSecurityResponse {
   bool success = 1;
+}
+
+message RequestSecurityRecoveryRequest {
+  string email = 1;
+}
+
+message RequestSecurityRecoveryResponse {}
+
+message GetSecurityRecoveryRequest {
+  string token = 1;
+}
+
+message GetSecurityRecoveryResponse {
+  // pending | ready | cancelled | expired | completed
+  string status = 1;
+  google.protobuf.Timestamp executable_at = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message CancelSecurityRecoveryRequest {
+  string token = 1;
+}
+
+message CancelSecurityRecoveryResponse {
+  bool success = 1;
+}
+
+message CompleteSecurityRecoveryRequest {
+  string token = 1;
+  string password = 2;
+}
+
+message CompleteSecurityRecoveryResponse {
+  bool success = 1;
+}
+
+message CancelMySecurityRecoveryRequest {}
+
+message CancelMySecurityRecoveryResponse {
+  int32 cancelled_count = 1;
 }
 
 message StartTotpEnrollmentRequest {}
