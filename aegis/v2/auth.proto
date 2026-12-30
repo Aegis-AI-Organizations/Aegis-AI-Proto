@@ -59,6 +59,8 @@ service AuthService {
   rpc CompleteSecurityRecovery(CompleteSecurityRecoveryRequest) returns (CompleteSecurityRecoveryResponse);
   // CancelMySecurityRecovery cancels the caller's own pending requests (authenticated).
   rpc CancelMySecurityRecovery(CancelMySecurityRecoveryRequest) returns (CancelMySecurityRecoveryResponse);
+  // ListMyActivity lists the caller's own security events (read-only, paginated).
+  rpc ListMyActivity(ListMyActivityRequest) returns (ListMyActivityResponse);
 
   // StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
   rpc StartTotpEnrollment(StartTotpEnrollmentRequest) returns (StartTotpEnrollmentResponse);
@@ -292,6 +294,25 @@ message CancelMySecurityRecoveryRequest {}
 
 message CancelMySecurityRecoveryResponse {
   int32 cancelled_count = 1;
+}
+
+message ListMyActivityRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+
+message ActivityEntry {
+  string id = 1;
+  string action = 2;
+  string ip_address = 3;
+  google.protobuf.Timestamp timestamp = 4;
+  // true when the caller performed the action (false when it targeted the caller).
+  bool actor_is_me = 5;
+}
+
+message ListMyActivityResponse {
+  repeated ActivityEntry entries = 1;
+  int32 total = 2;
 }
 
 message StartTotpEnrollmentRequest {}
