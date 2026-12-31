@@ -108,6 +108,8 @@ message SwitchWorkspaceResponse {
 message LoginRequest {
   string email = 1;
   string password = 2;
+  // Opaque trusted-device token (alert hint only; never skips a second factor).
+  string device_token = 3;
 }
 
 message LoginResponse {
@@ -117,6 +119,8 @@ message LoginResponse {
   string mfa_token = 4;
   // mfa_methods lists the second factors available: "totp" and/or "passkey".
   repeated string mfa_methods = 5;
+  // Opaque trusted-device token (alert hint only; never skips a second factor).
+  string device_token = 6;
 }
 
 message RefreshRequest {
@@ -397,11 +401,15 @@ message StartPasskeyLoginResponse {
 message FinishPasskeyLoginRequest {
   string challenge_id = 1;
   string credential_json = 2;
+  // Opaque trusted-device token (alert hint only; never skips a second factor).
+  string device_token = 3;
 }
 
 message FinishPasskeyLoginResponse {
   string access_token = 1;
   string refresh_token = 2;
+  // Opaque trusted-device token (alert hint only; never skips a second factor).
+  string device_token = 3;
 }
 
 message DisableTotpRequest {
@@ -416,9 +424,13 @@ message DisableTotpResponse {
 message VerifyTotpLoginRequest {
   string mfa_token = 1;
   string code = 2;
+  // Opaque trusted-device token (alert hint only; never skips a second factor).
+  string device_token = 3;
 }
 
 message VerifyTotpLoginResponse {
   string access_token = 1;
   string refresh_token = 2;
+  // Opaque trusted-device token (alert hint only; never skips a second factor).
+  string device_token = 3;
 }
