@@ -180,6 +180,8 @@ message AuditLogEntry {
   string details = 7; // JSON string
   string ip_address = 8;
   google.protobuf.Timestamp timestamp = 9;
+  string user_name = 10;
+  string user_email = 11;
 }
 
 message WatchCompanyUpdatesRequest {}
