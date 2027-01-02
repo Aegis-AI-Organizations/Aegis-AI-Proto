@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package aegis.v2;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2";
+
+enum TicketStatus {
+  TICKET_STATUS_UNSPECIFIED = 0;
+  TICKET_STATUS_OPEN = 1;
+  TICKET_STATUS_IN_PROGRESS = 2;
+  TICKET_STATUS_RESOLVED = 3;
+  TICKET_STATUS_CLOSED = 4;
+}
+
+message AttachmentInput {
+  string object_name = 1;
+  string content_type = 2;
+  int64 size_bytes = 3;
+}
+
+message TicketAttachment {
+  string id = 1;
+  string object_name = 2;
+  string content_type = 3;
+  int64 size_bytes = 4;
+}
+
+message TicketMessage {
+  string id = 1;
+  string author_id = 2;
+  string author_email = 3;
+  string body = 4;
+  repeated TicketAttachment attachments = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message Ticket {
+  string id = 1;
+  string workspace_id = 2;
+  string subject = 3;
+  TicketStatus status = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+service TicketService {
+  rpc ListTickets(ListTicketsRequest) returns (ListTicketsResponse);
+  rpc GetTicket(GetTicketRequest) returns (GetTicketResponse);
+  rpc CreateTicket(CreateTicketRequest) returns (CreateTicketResponse);
+  rpc AddTicketMessage(AddTicketMessageRequest) returns (AddTicketMessageResponse);
+  rpc UpdateTicketStatus(UpdateTicketStatusRequest) returns (UpdateTicketStatusResponse);
+}
+
+message ListTicketsRequest {
+  string workspace_id = 1; // optional; empty = all workspaces (internal roles only)
+  TicketStatus status_filter = 2; // TICKET_STATUS_UNSPECIFIED = no filter
+}
+message ListTicketsResponse { repeated Ticket tickets = 1; }
+
+message GetTicketRequest { string ticket_id = 1; }
+message GetTicketResponse { Ticket ticket = 1; repeated TicketMessage messages = 2; }
+
+message CreateTicketRequest {
+  string subject = 1;
+  string body = 2;
+  repeated AttachmentInput attachments = 3;
+}
+message CreateTicketResponse { Ticket ticket = 1; }
+
+message AddTicketMessageRequest {
+  string ticket_id = 1;
+  string body = 2;
+  repeated AttachmentInput attachments = 3;
+}
+message AddTicketMessageResponse { TicketMessage message = 1; Ticket ticket = 2; }
+
+message UpdateTicketStatusRequest { string ticket_id = 1; TicketStatus status = 2; }
+message UpdateTicketStatusResponse { Ticket ticket = 1; }
